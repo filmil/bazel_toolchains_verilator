@@ -10,6 +10,9 @@ load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 
 package(default_visibility = ["//visibility:private"])
 
+# The patch MODULE.bazel applies to the Verilator module.
+exports_files(["verilator_static_libatomic.patch"])
+
 # The driver binary, under the name a consumer expects to find.
 genrule(
     name = "verilator_bin",

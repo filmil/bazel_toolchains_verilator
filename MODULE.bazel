@@ -27,6 +27,18 @@ bazel_dep(name = "platforms", version = "1.0.0")
 # The release build only. `dev_dependency` keeps Verilator's source out
 # of every consumer's dependency graph.
 bazel_dep(name = "verilator", version = "5.046.bcr.3", dev_dependency = True)
+
+# The driver links libatomic statically, so that the published binary
+# does not need libatomic.so.1 from the host that runs it; .bazelrc does
+# the same for libstdc++ and libgcc. An override is read only from the
+# root module, so this changes the release build and nobody else's. No
+# version here: the bazel_dep above decides it, and a version the patch
+# no longer fits fails to fetch rather than being held back.
+single_version_override(
+    module_name = "verilator",
+    patch_strip = 1,
+    patches = ["//package:verilator_static_libatomic.patch"],
+)
 bazel_dep(name = "rules_pkg", version = "1.0.1", dev_dependency = True)
 bazel_dep(name = "rules_shell", version = "0.6.1", dev_dependency = True)
 

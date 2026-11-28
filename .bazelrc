@@ -1,0 +1,10 @@
+# The release build links the C++ runtime statically, so that the
+# published binary needs only the C library from the host that runs it.
+#
+# The build uses the C++ toolchain Bazel detects on the runner. That
+# toolchain names `-lstdc++` on every link itself, so `-static-libstdc++`
+# in a `--linkopt` would not reach it; these two variables are the ones
+# it reads for its link libraries and options. They are colon separated,
+# and `%:` stands for the `:` of `-l:`.
+build --repo_env=BAZEL_LINKLIBS=-l%:libstdc++.a:-lm
+build --repo_env=BAZEL_LINKOPTS=-static-libstdc++:-static-libgcc

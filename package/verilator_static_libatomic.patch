@@ -1,0 +1,20 @@
+Link libatomic statically into the Verilator driver.
+
+The registry module's `cc_binary(name = "verilator")` links `-latomic`
+on Linux, so the published binary names libatomic.so.1 and fails to
+start on a host without it. `-l:libatomic.a` takes the compiler's static
+archive instead, which GCC ships beside its own libraries. Only the
+driver is changed; it is the one binary the release publishes. Drop
+this when the registry module links it so itself.
+
+--- a/BUILD.bazel
++++ b/BUILD.bazel
+@@ -444,7 +444,7 @@
+     linkopts = select({
+         "@platforms//os:linux": [
+             "-lpthread",
+-            "-latomic",
++            "-l:libatomic.a",
+         ],
+         "@platforms//os:macos": [
+             "-lpthread",
