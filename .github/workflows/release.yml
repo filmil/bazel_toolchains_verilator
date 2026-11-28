@@ -93,7 +93,9 @@ jobs:
           allowUpdates: true
           artifacts: "${{ steps.name.outputs.file }},bazel_toolchains_verilator-${{ github.ref_name }}.zip"
           body: |
-            Verilator for linux/amd64, built from the registry module.
+            Verilator for linux/amd64, built from the registry module,
+            with the C++ runtime and libatomic linked in: it needs only
+            libc, libm and the loader from the host, glibc 2.38 or newer.
 
             `${{ steps.name.outputs.file }}`
             sha256: `${{ steps.name.outputs.sha256 }}`

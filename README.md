@@ -57,10 +57,20 @@ One tarball per Verilator version and platform:
 
     bin/verilator        the driver, as `@verilator//:verilator` builds it
     include/             the tree Verilator's output includes, 53 files
+    licenses/            Verilator's licenses, and GCC's for its runtime
 
 Verilator looks for its include tree beside its binary, so the layout
 in the tarball is the layout it is unpacked into, and the tree travels
 with the binary as runfiles.
+
+The driver has the C++ runtime and libatomic linked in, by
+`--config=release`, so the host that runs it needs only the C library,
+libm and the loader: `libc.so.6`, `libm.so.6` and
+`ld-linux-x86-64.so.2`. It is built on `ubuntu-24.04`, and the highest
+symbol version it asks of the C library is `GLIBC_2.38`, so the host
+needs glibc 2.38 or newer, as the binary built before the C++ runtime
+was linked in did. `package/check_dist.sh` checks the first and prints
+the second for every build.
 
 ## How a release is made
 
@@ -98,3 +108,8 @@ consumer would, and asks Verilator what version it is. A binary that
 runs and knows its own version is one that was packaged with its
 include tree and marked executable, which are the two ways this can go
 wrong. The registry runs it as a presubmit.
+
+A pull request runs `check.yml`: the release's build of the tarball,
+and `package/check_dist.sh` on the binary in it, with a read-only token
+and no step that publishes anything. The release runs the same check
+before it publishes.
