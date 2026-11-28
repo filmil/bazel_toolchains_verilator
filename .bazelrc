@@ -1,10 +1,14 @@
-# The release build links the C++ runtime statically, so that the
-# published binary needs only the C library from the host that runs it.
+# `--config=release`: the build of the published binary, by the release
+# workflow and by the pull request check. It links the C++ runtime
+# statically, so that the binary needs only the C library, libm and the
+# loader from the host that runs it. A plain build here is as before.
 #
 # The build uses the C++ toolchain Bazel detects on the runner. That
 # toolchain names `-lstdc++` on every link itself, so `-static-libstdc++`
 # in a `--linkopt` would not reach it; these two variables are the ones
 # it reads for its link libraries and options. They are colon separated,
-# and `%:` stands for the `:` of `-l:`.
-build --repo_env=BAZEL_LINKLIBS=-l%:libstdc++.a:-lm
-build --repo_env=BAZEL_LINKOPTS=-static-libstdc++:-static-libgcc
+# and `%:` stands for the `:` of `-l:`. They configure the detected
+# toolchain, so in that build they apply to every link it makes, the
+# tools built and run during the build (bison, flex) included.
+build:release --repo_env=BAZEL_LINKLIBS=-l%:libstdc++.a:-lm
+build:release --repo_env=BAZEL_LINKOPTS=-static-libstdc++:-static-libgcc

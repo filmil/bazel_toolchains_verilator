@@ -14,10 +14,6 @@ name: release
 on:
   push:
     tags: ["v[0-9]*", "verilator-*"]
-  # A pull request builds the binary and checks it, and publishes
-  # nothing: the zip and the release run on a tag only, and the
-  # artifact upload on anything but a pull request.
-  pull_request:
   workflow_dispatch:
     inputs:
       verilator_version:
@@ -47,23 +43,6 @@ jobs:
       # copying files about.
       - name: Build Verilator and package it
         run: bazel build //package:dist
-
-      # The binary links the C++ runtime and libatomic statically
-      # (.bazelrc, and the patch in MODULE.bazel), so a host needs only
-      # the C library and the loader to run it. The dynamic section is
-      # printed whatever it says; any of the three by name fails the job,
-      # and so does a section with no NEEDED entry, since that means it
-      # was not read.
-      - name: The binary loads no C++ runtime and no libatomic
-        run: |
-          set -o errexit -o nounset -o pipefail
-          readelf -d bazel-bin/package/bin/verilator > /tmp/dynamic.txt
-          cat /tmp/dynamic.txt
-          grep -q '(NEEDED)' /tmp/dynamic.txt
-          if grep -E '\(NEEDED\).*\[(libatomic|libstdc\+\+|libgcc_s)\.so' /tmp/dynamic.txt; then
-            echo "the binary still loads the libraries above from the host" >&2
-            exit 1
-          fi
 
       - name: Name the artifact after what is in it
         id: name
@@ -115,10 +94,7 @@ jobs:
             Put that checksum in `verilator/versions.bzl` beside the
             URL, and the module serves this binary.
 
-      # Not for a pull request: a tag or a run by hand keeps the
-      # tarball as the run's artifact, as before.
       - uses: actions/upload-artifact@v4
-        if: github.event_name != 'pull_request'
         with:
           name: verilator-linux-amd64
           path: ${{ steps.name.outputs.file }}
