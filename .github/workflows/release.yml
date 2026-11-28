@@ -42,7 +42,13 @@ jobs:
       # The long step, and the only one: everything else here is
       # copying files about.
       - name: Build Verilator and package it
-        run: bazel build //package:dist
+        run: bazel build --config=release //package:dist
+
+      # The same check a pull request runs (check.yml): the binary in the
+      # tarball loads only the C library, libm and the loader, says which
+      # Verilator it is, and Verilates a small design.
+      - name: Check the binary in the tarball
+        run: package/check_dist.sh bazel-bin/package/dist.tar.gz
 
       - name: Name the artifact after what is in it
         id: name
@@ -65,7 +71,8 @@ jobs:
           head -20 /tmp/contents.txt
           grep -q '^bin/verilator$' /tmp/contents.txt
           grep -q '^include/verilated.cpp$' /tmp/contents.txt
-          bazel run //package:verilator_version
+          grep -q '^licenses/gcc-COPYING.RUNTIME$' /tmp/contents.txt
+          bazel run --config=release //package:verilator_version
 
       - name: The module's own source, which the registry points at
         if: startsWith(github.ref, 'refs/tags/')
