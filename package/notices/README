@@ -1,9 +1,11 @@
 The licenses that cover what this tarball holds.
 
-- COPYING, COPYING.LESSER, Artistic: Verilator's, from its source. The
-  binary in bin/ and the tree in include/ are Verilator, which may be
-  used under either the GNU Lesser General Public License version 3 or
-  the Perl Artistic License version 2.0.
+- verilator/LICENSE and verilator/LICENSES/: Verilator's, from its
+  v5.046 tag. The binary in bin/ and the tree in include/ are
+  Verilator, which may be used under either the GNU Lesser General
+  Public License version 3 (LICENSE) or the Perl Artistic License
+  version 2.0 (LICENSES/Artistic-2.0.txt); LICENSES/ holds the others
+  that some files of its tree name in their SPDX headers.
 - gcc-COPYING3, gcc-COPYING.RUNTIME: GCC's, from GCC 13.3. The binary
   holds GCC's C++ runtime, libstdc++, and its libgcc and libatomic,
   linked statically by the release build. They are under the GNU

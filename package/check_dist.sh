@@ -15,7 +15,7 @@ tar xzf "${dist}" -C "${work}"
 bin="${work}/bin/verilator"
 test -x "${bin}"
 # The licenses travel with it (notices/README says which covers what).
-for f in COPYING COPYING.LESSER Artistic gcc-COPYING3 gcc-COPYING.RUNTIME; do
+for f in verilator/LICENSE verilator/LICENSES/Artistic-2.0.txt gcc-COPYING3 gcc-COPYING.RUNTIME README; do
   test -s "${work}/licenses/${f}"
 done
 

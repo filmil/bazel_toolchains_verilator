@@ -62,19 +62,14 @@ pkg_tar(
 )
 
 # The licenses of what the tarball holds, under licenses/: Verilator's,
-# and GCC's for the runtime the release build links into the binary
-# (.bazelrc). notices/README says which covers what.
+# copied from its v5.046 tag, since the registry module does not export
+# them, and GCC's for the runtime the release build links into the
+# binary (.bazelrc). notices/README says which covers what.
 pkg_tar(
     name = "notices",
-    srcs = [
-        "@verilator//:Artistic",
-        "@verilator//:COPYING",
-        "@verilator//:COPYING.LESSER",
-        "notices/README",
-        "notices/gcc-COPYING.RUNTIME",
-        "notices/gcc-COPYING3",
-    ],
+    srcs = glob(["notices/**"]),
     package_dir = "licenses",
+    strip_prefix = "notices",
 )
 
 # What the release workflow uploads.
