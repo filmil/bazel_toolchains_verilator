@@ -31,9 +31,9 @@ jobs:
       tarball: ${{ steps.name.outputs.file }}
       sha256: ${{ steps.name.outputs.sha256 }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - uses: bazel-contrib/setup-bazel@0.15.0
+      - uses: bazel-contrib/setup-bazel@4fd964a13a440a8aeb0be47350db2fc640f19ca8 # 0.15.0
         with:
           bazelisk-cache: true
           disk-cache: true
@@ -42,7 +42,13 @@ jobs:
       # The long step, and the only one: everything else here is
       # copying files about.
       - name: Build Verilator and package it
-        run: bazel build //package:dist
+        run: bazel build --config=release //package:dist
+
+      # The same check a pull request runs (check.yml): the binary in the
+      # tarball loads only the C library, libm and the loader, says which
+      # Verilator it is, and Verilates a small design.
+      - name: Check the binary in the tarball
+        run: package/check_dist.sh bazel-bin/package/dist.tar.gz
 
       - name: Name the artifact after what is in it
         id: name
@@ -65,11 +71,12 @@ jobs:
           head -20 /tmp/contents.txt
           grep -q '^bin/verilator$' /tmp/contents.txt
           grep -q '^include/verilated.cpp$' /tmp/contents.txt
-          bazel run //package:verilator_version
+          grep -q '^licenses/gcc-COPYING.RUNTIME$' /tmp/contents.txt
+          bazel run --config=release //package:verilator_version
 
       - name: The module's own source, which the registry points at
         if: startsWith(github.ref, 'refs/tags/')
-        uses: thedoctor0/zip-release@0.7.5
+        uses: thedoctor0/zip-release@7fddfdd07cadb5b8c6c0dbcdcec17f8cd7784b80 # 0.7.5
         with:
           type: "zip"
           filename: "bazel_toolchains_verilator-${{ github.ref_name }}.zip"
@@ -80,13 +87,15 @@ jobs:
       # rather than from a local build that might differ.
       - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/')
-        uses: ncipollo/release-action@v1
+        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1
         with:
           tag: ${{ github.ref_name }}
           allowUpdates: true
           artifacts: "${{ steps.name.outputs.file }},bazel_toolchains_verilator-${{ github.ref_name }}.zip"
           body: |
-            Verilator for linux/amd64, built from the registry module.
+            Verilator for linux/amd64, built from the registry module,
+            with the C++ runtime and libatomic linked in: it needs only
+            libc, libm and the loader from the host, glibc 2.38 or newer.
 
             `${{ steps.name.outputs.file }}`
             sha256: `${{ steps.name.outputs.sha256 }}`
@@ -94,7 +103,7 @@ jobs:
             Put that checksum in `verilator/versions.bzl` beside the
             URL, and the module serves this binary.
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: verilator-linux-amd64
           path: ${{ steps.name.outputs.file }}

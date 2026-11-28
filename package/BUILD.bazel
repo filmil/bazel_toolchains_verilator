@@ -10,6 +10,9 @@ load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 
 package(default_visibility = ["//visibility:private"])
 
+# The patch MODULE.bazel applies to the Verilator module.
+exports_files(["verilator_static_libatomic.patch"])
+
 # The driver binary, under the name a consumer expects to find.
 genrule(
     name = "verilator_bin",
@@ -58,6 +61,17 @@ pkg_tar(
     strip_prefix = "bin",
 )
 
+# The licenses of what the tarball holds, under licenses/: Verilator's,
+# copied from its v5.046 tag, since the registry module does not export
+# them, and GCC's for the runtime the release build links into the
+# binary (.bazelrc). notices/README says which covers what.
+pkg_tar(
+    name = "notices",
+    srcs = glob(["notices/**"]),
+    package_dir = "licenses",
+    strip_prefix = "notices",
+)
+
 # What the release workflow uploads.
 pkg_tar(
     name = "dist",
@@ -65,6 +79,7 @@ pkg_tar(
     deps = [
         ":binary",
         ":includes",
+        ":notices",
     ],
 )
 

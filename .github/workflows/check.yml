@@ -1,0 +1,31 @@
+# The release build, on a pull request: build the tarball with the
+# release's settings and check the binary in it. Nothing is published,
+# uploaded or tagged, and the token is read-only; release.yml, which
+# publishes, runs on a tag or by hand only.
+name: check
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: bazel-contrib/setup-bazel@4fd964a13a440a8aeb0be47350db2fc640f19ca8 # 0.15.0
+        with:
+          bazelisk-cache: true
+          disk-cache: true
+          repository-cache: true
+
+      - name: Build Verilator and package it, as the release does
+        run: bazel build --config=release //package:dist
+
+      - name: Check the binary in the tarball
+        run: package/check_dist.sh bazel-bin/package/dist.tar.gz
