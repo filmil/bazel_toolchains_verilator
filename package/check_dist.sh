@@ -43,7 +43,9 @@ echo "NEEDED: ${needed//$'\n'/ } (allowed: ${allowed})"
 
 readelf -V "${bin}" > "${work}/versions.txt"
 for family in GLIBC GLIBCXX CXXABI GCC; do
-  top="$(grep -oE "Name: ${family}_[0-9.]+" "${work}/versions.txt" | sed 's/Name: //' | sort -uV | tail -n 1)"
+  # None is an answer: with the C++ runtime linked in, the binary asks
+  # for no GLIBCXX or CXXABI version at all.
+  top="$({ grep -oE "Name: ${family}_[0-9.]+" "${work}/versions.txt" || true; } | sed 's/Name: //' | sort -uV | tail -n 1)"
   echo "highest ${family} version asked for: ${top:-none}"
 done
 
