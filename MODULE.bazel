@@ -30,8 +30,10 @@ bazel_dep(name = "verilator", version = "5.046.bcr.3", dev_dependency = True)
 
 # The driver links libatomic statically, so that the published binary
 # does not need libatomic.so.1 from the host that runs it; .bazelrc does
-# the same for libstdc++ and libgcc. An override is read only from the
-# root module, so this changes the release build and nobody else's. No
+# the same for libstdc++ and libgcc, with --config=release. The patch is
+# not behind that config: every build of this repository links
+# libatomic statically, and needs GCC's static libatomic.a. An override
+# is read only from the root module, so no consumer's build changes. No
 # version here: the bazel_dep above decides it, and a version the patch
 # no longer fits fails to fetch rather than being held back.
 single_version_override(

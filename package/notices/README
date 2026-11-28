@@ -12,3 +12,10 @@ The licenses that cover what this tarball holds.
   General Public License version 3 with the GCC Runtime Library
   Exception version 3.1, which lets the binary carry them under
   Verilator's license, since it is compiled by GCC, with no plugin.
+
+When the Verilator version in MODULE.bazel changes, copy LICENSE and
+LICENSES/ again from that version's tag. When the runner's GCC changes
+major version, copy COPYING3 and COPYING.RUNTIME from that GCC's
+release and change NOTICES_GCC_MAJOR in check_dist.sh: the check fails
+until then, since it reads the GCC that built the binary from the
+binary itself.

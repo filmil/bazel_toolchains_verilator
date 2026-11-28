@@ -59,9 +59,11 @@ One tarball per Verilator version and platform:
     include/             the tree Verilator's output includes, 53 files
     licenses/            Verilator's licenses, and GCC's for its runtime
 
-Verilator looks for its include tree beside its binary, so the layout
-in the tarball is the layout it is unpacked into, and the tree travels
-with the binary as runfiles.
+The driver does not find its include tree by itself. `rules_verilator`
+runs it with `--no-std`, and compiles the C++ it writes against
+`include/`, which this module's toolchain hands to that compile as
+runfiles. Run by hand, it needs `VERILATOR_ROOT` set to the unpacked
+directory, for `include/verilated_std.sv`.
 
 The driver has the C++ runtime and libatomic linked in, by
 `--config=release`, so the host that runs it needs only the C library,
@@ -70,7 +72,8 @@ libm and the loader: `libc.so.6`, `libm.so.6` and
 symbol version it asks of the C library is `GLIBC_2.38`, so the host
 needs glibc 2.38 or newer, as the binary built before the C++ runtime
 was linked in did. `package/check_dist.sh` checks the first and prints
-the second for every build.
+the second for every build, and fails if the binary asks for a newer
+glibc than that, or for any version of the C++ runtime.
 
 ## How a release is made
 

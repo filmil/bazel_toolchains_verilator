@@ -1,7 +1,10 @@
 # `--config=release`: the build of the published binary, by the release
 # workflow and by the pull request check. It links the C++ runtime
 # statically, so that the binary needs only the C library, libm and the
-# loader from the host that runs it. A plain build here is as before.
+# loader from the host that runs it. A plain build here links the C++
+# runtime as before. libatomic is another matter: the patch in
+# MODULE.bazel links it statically in every build of this repository,
+# so any build here needs GCC's static libatomic.a.
 #
 # The build uses the C++ toolchain Bazel detects on the runner. That
 # toolchain names `-lstdc++` on every link itself, so `-static-libstdc++`
