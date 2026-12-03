@@ -26,7 +26,7 @@ binary is the same on every machine, so it is worth building once.
 ## Using it
 
 ```python
-bazel_dep(name = "bazel_toolchains_verilator", version = "0.1.0")
+bazel_dep(name = "bazel_toolchains_verilator", version = "0.1.1")
 
 verilator_binary = use_extension(
     "@bazel_toolchains_verilator//verilator:extension.bzl",
