@@ -16,7 +16,7 @@ not end up with Verilator's source.
 
 module(
     name = "bazel_toolchains_verilator",
-    version = "0.1.0",
+    version = "0.1.1",
     compatibility_level = 1,
 )
 
