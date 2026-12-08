@@ -22,3 +22,40 @@ diff_test(
     file1 = ":version",
     file2 = ":expected",
 )
+
+# Where the toolchain may run (issue 6). The published binary is built
+# for Linux on x86_64, so the toolchain must say so; without it, a build
+# on any other execution host picks the binary and fails when it runs
+# instead of at toolchain resolution. The constraints are the
+# toolchain's dependencies of kind constraint_value, so a query sees
+# them without a second platform to resolve against.
+genquery(
+    name = "exec_constraints",
+    expression = "kind(constraint_value, deps(@verilator_prebuilt//:toolchain, 1))",
+    scope = ["@verilator_prebuilt//:toolchain"],
+)
+
+# A query prints canonical labels, `@@platforms//os:linux` in Bazel 9;
+# how many `@`s it prints is not this test's question, so they go.
+genrule(
+    name = "exec_constraints_plain",
+    srcs = [":exec_constraints"],
+    outs = ["exec_constraints_plain.txt"],
+    cmd = "sed 's/^@*//' $< > $@",
+)
+
+write_file(
+    name = "expected_exec_constraints",
+    out = "expected_exec_constraints.txt",
+    content = [
+        "platforms//cpu:x86_64",
+        "platforms//os:linux",
+        "",
+    ],
+)
+
+diff_test(
+    name = "exec_constraints_test",
+    file1 = ":exec_constraints_plain",
+    file2 = ":expected_exec_constraints",
+)
