@@ -97,9 +97,12 @@ need a new Verilator.
 
 ## What this does not do
 
-One platform, linux/amd64. A second is another key in
-`verilator/versions.bzl` and another leg of the release matrix; the
-lookup is already written for it.
+One platform, linux/amd64. The toolchain says so with
+`exec_compatible_with`, so a build whose execution platform is another
+one does not select it. A second platform is another key in
+`verilator/versions.bzl`, another entry in the extension's table of
+constraints, and another leg of the release matrix; the lookup is
+already written for it.
 
 It publishes a binary built from somebody else's source, which is why
 it goes to a personal registry rather than to the central one.
@@ -110,7 +113,9 @@ it goes to a personal registry rather than to the central one.
 consumer would, and asks Verilator what version it is. A binary that
 runs and knows its own version is one that was packaged with its
 include tree and marked executable, which are the two ways this can go
-wrong. The registry runs it as a presubmit.
+wrong. It also checks that the toolchain's `exec_compatible_with` names
+Linux and x86_64.
+The registry runs it as a presubmit.
 
 A pull request runs `check.yml`: the release's build of the tarball,
 and `package/check_dist.sh` on the binary in it, with a read-only token
