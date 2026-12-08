@@ -34,8 +34,15 @@ verilator_toolchain(
     verilator = ":verilator",
 )
 
+# The binary runs only where it was built, Linux on x86_64, so the
+# toolchain says so: elsewhere, toolchain resolution passes it over
+# instead of handing an action a binary that cannot run (issue 6).
 toolchain(
     name = "toolchain",
+    exec_compatible_with = [
+        "@platforms//os:linux",
+        "@platforms//cpu:x86_64",
+    ],
     toolchain = ":toolchain_impl",
     toolchain_type = "@rules_verilator//verilator:toolchain_type",
 )
