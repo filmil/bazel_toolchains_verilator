@@ -25,23 +25,26 @@ diff_test(
 
 # Where the toolchain may run (issue 6). The published binary is built
 # for Linux on x86_64, so the toolchain must say so; without it, a build
-# on any other execution host picks the binary and fails when it runs
-# instead of at toolchain resolution. The constraints are the
-# toolchain's dependencies of kind constraint_value, so a query sees
-# them without a second platform to resolve against.
+# on any other execution platform picks the binary and fails when it
+# runs instead of at toolchain resolution. The query reads the
+# toolchain's exec_compatible_with itself, so it needs no second
+# platform to resolve against, and a constraint in another attribute
+# does not count.
 genquery(
     name = "exec_constraints",
-    expression = "kind(constraint_value, deps(@verilator_prebuilt//:toolchain, 1))",
+    expression = "labels(exec_compatible_with, @verilator_prebuilt//:toolchain)",
     scope = ["@verilator_prebuilt//:toolchain"],
 )
 
-# A query prints canonical labels, `@@platforms//os:linux` in Bazel 9;
-# how many `@`s it prints is not this test's question, so they go.
+# A query prints canonical labels: `@@platforms//os:linux` in Bazel 9,
+# and the repository's name may carry a `+` and more in another
+# version. Neither is this test's question, so the leading `@`s and
+# anything after the module's name in the repository go.
 genrule(
     name = "exec_constraints_plain",
     srcs = [":exec_constraints"],
     outs = ["exec_constraints_plain.txt"],
-    cmd = "sed 's/^@*//' $< > $@",
+    cmd = "sed -E 's,^@*([A-Za-z0-9_.-]+)[^/]*//,\\1//,' $< > $@",
 )
 
 write_file(

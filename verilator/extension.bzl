@@ -34,15 +34,13 @@ verilator_toolchain(
     verilator = ":verilator",
 )
 
-# The binary runs only where it was built, Linux on x86_64, so the
-# toolchain says so: elsewhere, toolchain resolution passes it over
-# instead of handing an action a binary that cannot run (issue 6).
+# The binary runs only on the platform it was built for, so the
+# toolchain says so: on any other execution platform, toolchain
+# resolution passes it over instead of handing an action a binary that
+# cannot run (issue 6).
 toolchain(
     name = "toolchain",
-    exec_compatible_with = [
-        "@platforms//os:linux",
-        "@platforms//cpu:x86_64",
-    ],
+    exec_compatible_with = %EXEC_COMPATIBLE_WITH%,
     toolchain = ":toolchain_impl",
     toolchain_type = "@rules_verilator//verilator:toolchain_type",
 )
@@ -50,13 +48,20 @@ toolchain(
 
 def _prebuilt_impl(rctx):
     rctx.download_and_extract(url = rctx.attr.url, sha256 = rctx.attr.sha256)
-    rctx.file("BUILD.bazel", _BUILD)
+    rctx.file("BUILD.bazel", _BUILD.replace(
+        "%EXEC_COMPATIBLE_WITH%",
+        repr(rctx.attr.exec_compatible_with),
+    ))
 
 _prebuilt = repository_rule(
     implementation = _prebuilt_impl,
     attrs = {
         "url": attr.string(mandatory = True),
         "sha256": attr.string(mandatory = True),
+        "exec_compatible_with": attr.string_list(
+            mandatory = True,
+            doc = "The constraints of the platform the binary runs on.",
+        ),
     },
     doc = "A Verilator binary this project published, and its includes.",
 )
@@ -69,9 +74,15 @@ _use = tag_class(attrs = {
 })
 
 # One platform is published today. A second becomes another key in
-# `versions.bzl` and another leg of the release matrix; the lookup
-# below is already written for it.
+# `versions.bzl`, another entry below, and another leg of the release
+# matrix; the lookup below is already written for it.
 _PLATFORM = "linux_x86_64"
+
+# Where each platform's binary runs: its toolchain's
+# exec_compatible_with (issue 6).
+_EXEC_CONSTRAINTS = {
+    "linux_x86_64": ["@platforms//os:linux", "@platforms//cpu:x86_64"],
+}
 
 def _impl(module_ctx):
     version = DEFAULT_VERILATOR_VERSION
@@ -96,6 +107,7 @@ def _impl(module_ctx):
         name = "verilator_prebuilt",
         url = binary.url,
         sha256 = binary.sha256,
+        exec_compatible_with = _EXEC_CONSTRAINTS[_PLATFORM],
     )
 
 verilator_binary = module_extension(
